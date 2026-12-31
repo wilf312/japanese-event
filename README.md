@@ -7,7 +7,7 @@
 | `new-year` | 年末年始 2026(午)→ 2027(未)。除夜の鐘の 108 打目から金色の波が広がり、夜が元日の朝に変わる | 14 秒 |
 | 二十四節気 | 湖畔の里の一年。小寒から冬至まで 24 場面(下の表) | 10 秒 × 24 = 4 分 |
 
-完成動画: [`renders/new-year-2027.mp4`](renders/new-year-2027.mp4)、[`renders/sekki-2027.mp4`](renders/sekki-2027.mp4)(二十四節気を通した一本)
+完成動画: [`renders/sekki-2027.mp4`](renders/sekki-2027.mp4)(二十四節気を通した一本、4 分、720p)、[`renders/new-year-2027.mp4`](renders/new-year-2027.mp4)、[`renders/shokan-2027.mp4`](renders/shokan-2027.mp4)
 
 ### 二十四節気(2027 年)
 
@@ -60,7 +60,7 @@ npm run render -- new-year
 npm run year
 ```
 
-二十四節気の 24 場面を描画し、通しの音を付けて `dist/sekki-2027.mp4` にまとめます。描画済みのコマは使い回します(4 コアの CPU 描画で 2 時間ほど)。
+二十四節気の 24 場面を描画し、通しの音を付けて `dist/sekki-2027.mp4` にまとめます。描画済みのコマは使い回します(4 コアの CPU 描画で 3〜4 時間)。
 
 ## 構成
 
