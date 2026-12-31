@@ -294,10 +294,10 @@ export function makePuffs(count) {
   const A = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
   g.setAttribute('pa', A); g.setAttribute('pb', B); g.instanceCount = count;
   const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false,
-    vertexShader: `attribute vec4 pa;attribute float pb;varying vec2 vQ;varying float vA;varying vec3 vC;varying float vS;${GLSL}
-      void main(){vQ=position.xy;vA=pb;vS=pa.x*3.+pa.y*2.;vec3 q=pa.xyz+(vec4(position*pa.w,0.)*viewMatrix).xyz;float w=waveW(pa.xyz);
+    vertexShader: `attribute vec4 pa;attribute float pb;varying vec2 vQ;varying float vA,vY;varying vec3 vC;varying float vS;${GLSL}
+      void main(){vQ=position.xy;vA=pb;vS=pa.x*3.+pa.y*2.;vec3 q=pa.xyz+(vec4(position*pa.w,0.)*viewMatrix).xyz;float w=waveW(pa.xyz);vY=q.y;
       vC=ambient(vec3(0.,1.,0.),w)*2.+mix(uLA,uLB,w)*.35;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
-    fragmentShader: `varying vec2 vQ;varying float vA,vS;varying vec3 vC;${GLSL}void main(){float r=length(vQ);float n=fbm(vec3(vQ*1.6,vS));float a=vA*smoothstep(1.,.1,r+(n-.5)*.9)*smoothstep(1.,.7,r);if(a<.004)discard;gl_FragColor=vec4(vC,a);}` }));
+    fragmentShader: `varying vec2 vQ;varying float vA,vS,vY;varying vec3 vC;${GLSL}void main(){float r=length(vQ);float n=fbm(vec3(vQ*1.6,vS));float a=vA*smoothstep(1.,.1,r+(n-.5)*.9)*smoothstep(1.,.7,r)*smoothstep(-.02,.42,vY);if(a<.004)discard;gl_FragColor=vec4(vC,a);}` }));
   o.frustumCulled = false; o.renderOrder = 6;
   o.userData.set = (list) => { for (let i = 0; i < count; i++) { const v = list[i]; A.setXYZW(i, v?.[0] ?? 0, v?.[1] ?? -50, v?.[2] ?? 0, v?.[3] ?? 0); B.setX(i, v?.[4] ?? 0); } A.needsUpdate = B.needsUpdate = true; };
   return o;
