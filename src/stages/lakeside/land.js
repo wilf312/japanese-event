@@ -131,7 +131,9 @@ export function makeLake(res) {
         // 水面に浮く花びら・落ち葉
         vec4 fl=mix(uFlA,uFlB,wv);
         if(fl.w>.01&&d<60.&&ice<.5){float cov=smoothstep(.62-.42*fl.w,.95-.35*fl.w,fbm(vec3(p*vec2(.22,.42)+vec2(uTime*.02,0.),2.))+.25)*smoothstep(44.,12.,d);
-          for(int k=0;k<2;k++){vec2 b=(p+vec2(uTime*.05,sin(uTime*.3)*.03))*(6.5+2.8*float(k))+float(k)*4.1,i=floor(b);vec2 o=h22(i);float on=step(1.-cov*.85,h22(i+9.).x);float an2=o.x*6.28+sin(uTime*.4+o.y*6.)*.3;
+          vec2 pw=p+vec2(uTime*.05,sin(uTime*.3)*.03);pw+=.55*vec2(n3(vec3(p*.9,7.)),n3(vec3(p*.9,17.)))+.16*vec2(n3(vec3(p*3.1,27.)),n3(vec3(p*3.1,37.)));
+          // 層ごとに向きを変え、列ごとにずらして、升目の並びが見えないようにする
+          for(int k=0;k<3;k++){float ka=.55+1.13*float(k),kc=cos(ka),ks=sin(ka);vec2 b=mat2(kc,ks,-ks,kc)*pw*(5.2+1.9*float(k))+float(k)*4.1;b.x+=7.*h13(vec3(floor(b.y),float(k),3.));vec2 i=floor(b);vec2 o=h22(i);float on=step(1.-cov*.62,h22(i+9.).x);float an2=o.x*6.28+sin(uTime*.4+o.y*6.)*.3;
             vec2 q3=fract(b)-.3-.4*o;q3=vec2(cos(an2)*q3.x-sin(an2)*q3.y,sin(an2)*q3.x+cos(an2)*q3.y);float pe=smoothstep(.0,.05+d*.004,.24-length(q3*vec2(1.,1.65)));
             vec3 pc=fl.rgb*(.72+.5*o.y)*(ambient(vec3(0.,1.,0.),wv)*1.3+mix(uLA,uLB,wv)*.55);c=mix(c,pc,pe*on*smoothstep(60.,30.,d));}}
         c+=uEdge*rim*(.35+1.1*nd)*mix(.7,1.5,smoothstep(.2,8.,uR));
