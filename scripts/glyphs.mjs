@@ -3,7 +3,9 @@
 import fs from 'node:fs';
 import opentype from 'opentype.js';
 
-const CHARS = '0123456789謹賀新年令和元旦一二三四五六七八九十' + (process.argv[2] ?? '');
+const SEKKI = '小寒大寒立春雨水啓蟄春分清明穀雨立夏小満芒種夏至小暑大暑立秋処暑白露秋分寒露霜降立冬小雪大雪冬至';
+const KANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉっゃゅょ';
+const CHARS = '0123456789謹賀新年令和元旦一二三四五六七八九十月日の入り' + SEKKI + KANA + (process.argv[2] ?? '');
 const file = 'node_modules/@expo-google-fonts/shippori-mincho/800ExtraBold/ShipporiMincho_800ExtraBold.ttf';
 const buf = fs.readFileSync(file);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
