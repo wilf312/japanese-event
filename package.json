@@ -1,0 +1,20 @@
+{
+  "name": "japanese-event",
+  "private": true,
+  "type": "module",
+  "description": "日本の季節・行事の「切り替わり」を描く 10〜15 秒の 3D アニメーション集",
+  "scripts": {
+    "glyphs": "node scripts/glyphs.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/shippori-mincho": "^0.4.1",
+    "esbuild": "^0.28.2",
+    "opentype.js": "^2.0.2"
+  }
+}
