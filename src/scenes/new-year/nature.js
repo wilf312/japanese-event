@@ -1,7 +1,7 @@
 // 空・富士・湖・雪原・松・粒子
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { U, GLSL_COMMON, mat } from '../../core/world.js';
+import { U, GLSL_COMMON, mat } from './world.js';
 import { terrain, merge, at, cyl } from '../../core/geo.js';
 import { rng } from '../../core/ease.js';
 

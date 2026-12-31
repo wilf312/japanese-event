@@ -1,6 +1,6 @@
 // 年末 → 年始:除夜の鐘の 108 打目が世界を新年へ塗り替える(14 秒・ワンカット)
 import * as THREE from 'three';
-import { U } from '../../core/world.js';
+import { U } from './world.js';
 import { glyphFlat } from '../../core/geo.js';
 import { track, ramp, linear, lerp, ring, clamp01 } from '../../core/ease.js';
 import { makeTower } from './tower.js';
