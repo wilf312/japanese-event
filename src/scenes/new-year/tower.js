@@ -1,6 +1,6 @@
 // 鐘楼・梵鐘・撞木
 import * as THREE from 'three';
-import { mat } from '../../core/world.js';
+import { mat } from './world.js';
 import { merge, at, box, cyl, rod } from '../../core/geo.js';
 
 const WOOD = /* glsl */`float g=n3(wp*vec3(3.,1.2,3.)+n3(wp*9.)*.4);col*=.72+.5*g;col*=.86+.28*n3(wp*vec3(38.,5.,38.));rough=.82;`;

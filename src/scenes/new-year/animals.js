@@ -1,6 +1,6 @@
 // 未(ひつじ)と鶴
 import * as THREE from 'three';
-import { U, mat, GLSL_COMMON } from '../../core/world.js';
+import { U, mat, GLSL_COMMON } from './world.js';
 import { merge, at, cyl } from '../../core/geo.js';
 import { rng, clamp01, easeOutBack, ramp } from '../../core/ease.js';
 import { groundH } from './nature.js';

@@ -1,7 +1,7 @@
 // 年末 → 年始:除夜の鐘の 108 打目が世界を新年へ塗り替える(14 秒・ワンカット)
 import * as THREE from 'three';
-import { U } from '../../core/world.js';
-import { glyphFlat } from '../../core/geo.js';
+import { U } from './world.js';
+import { inkGlyph } from '../../core/title.js';
 import { track, ramp, linear, lerp, ring, clamp01 } from '../../core/ease.js';
 import { makeTower } from './tower.js';
 import { makeSky, makeFuji, makeLake, makeLand, makeFlakes, makeCurtain, FUJI, LAKE } from './nature.js';
@@ -62,14 +62,7 @@ export function create({ quality = 1 } = {}) {
 
   // 賀詞(画面に貼り付く縦書き)
   const overlay = new THREE.Scene(), overlayCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10); overlayCam.position.z = 5;
-  const glyph = (ch, color) => {
-    const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { uK: { value: 0 }, uC: { value: new THREE.Color(color).multiplyScalar(5) } },
-      vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      // 上から墨が降りるように現れる
-      fragmentShader: `varying vec2 vP;uniform float uK;uniform vec3 uC;float h(vec2 p){return fract(sin(dot(floor(p*46.),vec2(12.99,78.23)))*43758.5);}
-        void main(){float y=.5-vP.y;float a=smoothstep(0.,.16,uK*1.35-y+(h(vP)-.5)*.10);gl_FragColor=vec4(uC,a);}` });
-    const o = new THREE.Mesh(glyphFlat(ch), m); overlay.add(o); return o;
-  };
+  const glyph = (ch, color) => inkGlyph(overlay, ch, color);
   // 縦書きは右の行から読む
   const cols = meta.greeting.map((w, c) => [...w].map((ch, i) => ({ o: glyph(ch, 0xffffff), c, i })));
   const era = [...meta.era].map((ch, i) => ({ o: glyph(ch, 0xffffff), i }));

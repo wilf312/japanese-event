@@ -1,6 +1,6 @@
 // 湖上の年号と鳥居
 import * as THREE from 'three';
-import { mat } from '../../core/world.js';
+import { mat } from './world.js';
 import { merge, at, box, cyl, rod, glyphSolid } from '../../core/geo.js';
 import { LAKE } from './nature.js';
 import { ramp } from '../../core/ease.js';

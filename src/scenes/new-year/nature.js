@@ -1,9 +1,11 @@
 // 空・富士・湖・雪原・松・粒子
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { U, GLSL_COMMON, mat } from '../../core/world.js';
+import { U, GLSL_COMMON, mat } from './world.js';
 import { terrain, merge, at, cyl } from '../../core/geo.js';
 import { rng } from '../../core/ease.js';
+import { FUJI, fujiGeometry, ridgeGeometry, coniferGeometry } from '../../core/landscape.js';
+export { FUJI };
 
 export const LAKE = -1.3;
 const ss = THREE.MathUtils.smoothstep;
@@ -46,25 +48,8 @@ export function makeSky() {
   return mesh;
 }
 
-export const FUJI = { z: -1500, h: 430, r: 1240, crater: 52, y: -16 };
 export function makeFuji() {
-  const { h, r, crater } = FUJI, R = 110, S = 300, r0 = rng(7);
-  const ph = Array.from({ length: 6 }, () => r0() * 6.28), pos = [], idx = [];
-  const gul = (th, u) => {
-    let g = 0; [7, 13, 23, 37, 61, 97].forEach((f, i) => { g += Math.abs(Math.sin(th * f * 0.5 + ph[i] + Math.sin(u * 9 + i) * 0.35)) / (1 + i * 0.75); });
-    return g / 2.6;
-  };
-  for (let i = 0; i <= R; i++) for (let j = 0; j <= S; j++) {
-    const k = i / R, th = (j / S) * Math.PI * 2, rr = k < 0.06 ? (k / 0.06) * crater : crater + (r - crater) * Math.pow((k - 0.06) / 0.94, 1.5);
-    const u = Math.max(0, (rr - crater) / (r - crater));
-    let y = h * Math.pow(1 - u, 2.55);
-    y -= gul(th, u) * 30 * Math.sin(Math.PI * Math.min(1, Math.pow(u, 0.55))) * (1 - u);
-    if (rr < crater) y = h - 16 * (1 - (rr / crater) ** 4) ;
-    y += (Math.sin(th * 5 + 1) * 2.2 + Math.sin(th * 11) * 1.2) * Math.exp(-u * 40);
-    pos.push(Math.sin(th) * rr, y, Math.cos(th) * rr);
-  }
-  for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const a = i * (S + 1) + j, b = a + S + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const { h } = FUJI, g = fujiGeometry();
   const m = new THREE.Mesh(g, mat({ a: 0x24344f, b: 0x2e2a4c, rough: 1,
     body: `float hh=vOP.y/${h.toFixed(1)};float an=atan(vOP.x,vOP.z);
       float st=n3(vec3(an*26.,hh*5.,0.))*.6+n3(vec3(an*70.,hh*9.,4.))*.4;
@@ -130,23 +115,11 @@ export function makeLand() {
   // 対岸の丘
   const hr = rng(3), hillM = mat({ a: 0x22324a, b: 0x3a2e4a, rough: 1, snow: 0.55, body: 'col*=.7+.6*n3(wp*vec3(.12,.2,.12));' });
   for (const [z, amp, base, sd] of [[-330, 26, 3, 1], [-410, 46, 6, 5]]) {
-    const pts = [], n = 260;
-    for (let i = 0; i <= n; i++) {
-      const x = -640 + (1280 * i) / n, ax = Math.abs(x);
-      const y = base + (Math.sin(x * 0.011 + sd) * 0.5 + Math.sin(x * 0.027 + sd * 2) * 0.3 + Math.sin(x * 0.071 + sd) * 0.12 + 0.9) * amp * ss(ax, 40, 330) + hr() * 1.6;
-      pts.push([x, y]);
-    }
-    const p = [], ix = [];
-    pts.forEach(([x, y]) => p.push(x, -4, z + 26, x, y * 0.6, z + 9, x, y, z));
-    for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { const a = i * 3 + k, b = a + 3; ix.push(a, b, a + 1, b, b + 1, a + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
-    root.add(new THREE.Mesh(g, hillM));
+    root.add(new THREE.Mesh(ridgeGeometry(z, amp, base, sd, hr), hillM));
   }
 
   // 針葉樹(手前・対岸)
-  const tiers = []; for (let i = 0; i < 6; i++) { const y = 0.16 + i * 0.145, r = 0.25 * (1 - i / 6.6); tiers.push(at(new THREE.ConeGeometry(r, 0.26, 11, 2, true), 0, y + 0.1, 0, 0, i * 0.7, 0)); }
-  tiers.push(at(cyl(0.02, 0.035, 0.3, 7), 0, 0.08, 0));
-  const treeG = merge(tiers);
+  const treeG = coniferGeometry();
   const treeM = mat({ a: 0x1c3038, b: 0x2f4238, snow: 0.95, side: THREE.DoubleSide, body: 'col*=.6+.7*n3(wp*4.);',
     vertex: 'float jag=sin(position.x*61.+position.z*47.)*.018;transformed.y-=length(position.xz)*.22+jag;' });
   const tr = rng(21), place = [];
