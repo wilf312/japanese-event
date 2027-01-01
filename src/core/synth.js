@@ -7,7 +7,8 @@ export class Mix {
   /** fn(経過秒, サンプル番号) を at 秒から dur 秒間、加算する */
   add(at, dur, fn, { gain = 1, pan = 0, wet = 0.2 } = {}) {
     const s = Math.round(at * SR), m = Math.min(this.n - s, Math.round(dur * SR)), l = Math.cos((pan + 1) * Math.PI / 4) * gain, r = Math.sin((pan + 1) * Math.PI / 4) * gain;
-    for (let i = Math.max(0, -s); i < m; i++) { const v = fn(i / SR, i); this.L[s + i] += v * l; this.R[s + i] += v * r; this.wl[s + i] += v * l * wet; this.wr[s + i] += v * r * wet; }
+    for (let i = 0; i < m; i++) { const v = fn(i / SR, i); if (s + i < 0) continue; // 0 秒より前から鳴っている音は、途中の状態から聞こえる
+      this.L[s + i] += v * l; this.R[s + i] += v * r; this.wl[s + i] += v * l * wet; this.wr[s + i] += v * r * wet; }
   }
   /** 梵鐘。うなり(わずかにずれた 2 音)つきの倍音で鳴らす */
   bell(at, f, gain, dur = 9) {

@@ -1,22 +1,88 @@
-// 節気ごとの空と光。1 つの節気が「前の景色」にも「次の景色」にもなる。
-// 色は線形 RGB。dir は太陽(昼)または残照(宵)の方角
-export const TERMS = {
-  // 冬至:一年でいちばん長い夜の入口。残照だけが富士の背に残る
-  toji: {
-    name: '冬至', yomi: 'とうじ', date: '十二月二十二日',
-    hor: [0.050, 0.085, 0.180], horSun: [0.60, 0.200, 0.085], mid: [0.020, 0.040, 0.120], midSun: [0.050, 0.055, 0.150], zen: [0.004, 0.011, 0.045],
-    glow: [0.20, 0.060, 0.030], cloud: [0.030, 0.035, 0.085], cloudSun: [0.26, 0.095, 0.100],
-    ambUp: [0.045, 0.070, 0.160], ambDown: [0.024, 0.032, 0.066], ambSun: [0.10, 0.045, 0.035],
-    dir: [0.12, 0.0, -1], stars: 1, disc: 0, clouds: 0.55, haze: 0.00008, mist: 0.46,
-    light: { from: [0.55, 0.62, 0.45], color: 0x86a6ff, power: 0.85 }, ice: 0, motes: 0.10,
-  },
-  // 小寒:寒の入り。乾いて澄んだ朝
-  shokan: {
-    name: '小寒', yomi: 'しょうかん', date: '一月五日',
-    hor: [0.50, 0.60, 0.74], horSun: [0.98, 0.76, 0.54], mid: [0.225, 0.395, 0.66], midSun: [0.44, 0.52, 0.68], zen: [0.030, 0.115, 0.36],
-    glow: [0.50, 0.34, 0.18], cloud: [0.62, 0.68, 0.78], cloudSun: [1.0, 0.86, 0.72],
-    ambUp: [0.150, 0.235, 0.420], ambDown: [0.135, 0.165, 0.235], ambSun: [0.16, 0.115, 0.07],
-    dir: [-0.80, 0.30, 0.42], stars: 0, disc: 1, clouds: 0.35, haze: 0.00020, mist: 0.60,
-    light: { from: [-0.80, 0.34, 0.42], color: 0xffd3a0, power: 4.4 }, ice: 1, motes: 0.06,
-  },
+// 二十四節気の値。1 つの節気が「前の景色」にも「次の景色」にもなる。小寒から冬至まで暦の順。
+// 空の色は線形 RGB。sky.dir は太陽・月・残照の方角、light はその節気の主な光
+const SKY = {
+  dusk: { hor: [.050, .085, .180], horSun: [.60, .20, .085], mid: [.020, .040, .120], midSun: [.050, .055, .150], zen: [.004, .011, .045], glow: [.20, .060, .030], cloud: [.030, .035, .085], cloudSun: [.26, .095, .10], ambUp: [.045, .070, .160], ambDown: [.024, .032, .066], ambSun: [.10, .045, .035], dir: [.12, 0, -1], stars: 1, clouds: .55, haze: .00008, mist: .46 },
+  crisp: { hor: [.50, .60, .74], horSun: [.98, .76, .54], mid: [.225, .395, .66], midSun: [.44, .52, .68], zen: [.030, .115, .36], glow: [.50, .34, .18], cloud: [.62, .68, .78], cloudSun: [1, .86, .72], ambUp: [.150, .235, .420], ambDown: [.135, .165, .235], ambSun: [.16, .115, .07], dir: [-.80, .30, .42], disc: [11, 9, 6.6], discSize: 1, clouds: .35, haze: .00020, mist: .60 },
+  pinkDawn: { hor: [.52, .38, .46], horSun: [1.10, .56, .34], mid: [.27, .30, .52], midSun: [.60, .38, .46], zen: [.045, .090, .28], glow: [.75, .36, .16], cloud: [.42, .34, .48], cloudSun: [1.1, .60, .46], ambUp: [.17, .21, .37], ambDown: [.17, .15, .22], ambSun: [.30, .16, .10], dir: [.30, .125, -1], disc: [12, 8.5, 5], discSize: 1, clouds: .40, haze: .00020, mist: .66 },
+  soft: { hor: [.66, .60, .62], horSun: [1.0, .74, .55], mid: [.31, .45, .66], midSun: [.56, .55, .64], zen: [.060, .165, .42], glow: [.42, .28, .16], cloud: [.70, .68, .74], cloudSun: [1.05, .88, .76], ambUp: [.19, .25, .40], ambDown: [.17, .16, .18], ambSun: [.18, .125, .08], dir: [-.78, .34, .30], discSize: 1, disc: [11, 9, 6.6], clouds: .55, haze: .00026, mist: .66 },
+  overcast: { hor: [.42, .47, .52], horSun: [.48, .50, .52], mid: [.27, .315, .37], midSun: [.31, .345, .39], zen: [.135, .170, .23], glow: [.02, .02, .02], cloud: [.36, .40, .46], cloudSun: [.42, .45, .49], ambUp: [.24, .275, .33], ambDown: [.12, .135, .14], ambSun: [.03, .03, .03], dir: [-.4, .5, -.3], clouds: .95, haze: .00075, mist: .86 },
+  spring: { hor: [.64, .73, .80], horSun: [.98, .86, .70], mid: [.27, .49, .75], midSun: [.48, .60, .74], zen: [.045, .185, .50], glow: [.34, .28, .18], cloud: [.84, .86, .92], cloudSun: [1.1, 1.0, .92], ambUp: [.21, .29, .42], ambDown: [.17, .19, .16], ambSun: [.16, .125, .08], dir: [-.72, .46, .36], discSize: 1, disc: [11, 9, 6.6], clouds: .75, haze: .00024, mist: .56 },
+  sunshower: { hor: [.60, .66, .62], horSun: [.86, .80, .62], mid: [.40, .49, .50], midSun: [.54, .57, .52], zen: [.20, .29, .36], glow: [.22, .19, .11], cloud: [.56, .61, .60], cloudSun: [.86, .84, .72], ambUp: [.25, .30, .31], ambDown: [.14, .17, .13], ambSun: [.12, .11, .06], dir: [-.70, .42, -.35], rainbow: 1, clouds: .7, haze: .00055, mist: .80 },
+  may: { hor: [.53, .70, .84], horSun: [.88, .86, .80], mid: [.145, .415, .78], midSun: [.33, .54, .78], zen: [.018, .120, .44], glow: [.30, .26, .18], cloud: [.92, .95, 1.0], cloudSun: [1.15, 1.1, 1.02], ambUp: [.20, .30, .45], ambDown: [.16, .20, .14], ambSun: [.16, .13, .08], dir: [-.60, .62, .38], discSize: 1, disc: [11, 10, 8], clouds: .70, haze: .00016, mist: .42 },
+  golden: { hor: [.62, .47, .38], horSun: [1.20, .62, .20], mid: [.37, .38, .46], midSun: [.82, .52, .30], zen: [.075, .145, .34], glow: [.80, .40, .13], cloud: [.56, .46, .46], cloudSun: [1.25, .70, .36], ambUp: [.20, .20, .27], ambDown: [.19, .145, .085], ambSun: [.34, .19, .07], dir: [-.52, .155, -1], disc: [13, 8.6, 4], discSize: 1.1, clouds: .60, haze: .00026, mist: .60 },
+  firefly: { hor: [.050, .110, .135], horSun: [.13, .17, .15], mid: [.016, .048, .080], midSun: [.030, .068, .092], zen: [.004, .013, .038], glow: [.03, .04, .03], cloud: [.022, .045, .062], cloudSun: [.05, .075, .080], ambUp: [.034, .066, .090], ambDown: [.016, .030, .030], ambSun: [.02, .03, .02], dir: [-.3, .02, -1], stars: .7, clouds: .5, haze: .00022, mist: .74 },
+  twilight: { hor: [.40, .30, .44], horSun: [1.05, .46, .34], mid: [.20, .22, .44], midSun: [.55, .30, .46], zen: [.040, .070, .23], glow: [.40, .16, .12], cloud: [.26, .22, .40], cloudSun: [.98, .44, .42], ambUp: [.13, .14, .27], ambDown: [.085, .080, .110], ambSun: [.22, .10, .08], dir: [-.42, .035, -1], clouds: .85, haze: .00030, mist: .70 },
+  milky: { hor: [.036, .072, .150], horSun: [.050, .090, .170], mid: [.011, .025, .078], midSun: [.014, .030, .088], zen: [.003, .007, .030], glow: [0, 0, 0], cloud: [.012, .022, .055], cloudSun: [.015, .026, .062], ambUp: [.034, .052, .115], ambDown: [.014, .022, .040], ambSun: [.015, .02, .03], dir: [.2, .1, -1], stars: 1.7, milky: 1, clouds: .18, haze: .00010, mist: .50 },
+  midsummer: { hor: [.62, .79, .90], horSun: [.92, .95, .92], mid: [.115, .405, .82], midSun: [.30, .55, .84], zen: [.010, .090, .40], glow: [.30, .28, .20], cloud: [.95, .98, 1.04], cloudSun: [1.2, 1.18, 1.1], ambUp: [.20, .30, .46], ambDown: [.17, .20, .13], ambSun: [.16, .14, .09], dir: [-.55, .85, .45], cumulo: 1, clouds: .15, haze: .00020, mist: .50 },
+  afterglow: { hor: [.30, .22, .34], horSun: [1.25, .46, .13], mid: [.165, .150, .33], midSun: [.62, .25, .24], zen: [.026, .042, .155], glow: [.55, .20, .06], cloud: [.17, .13, .27], cloudSun: [1.1, .38, .20], ambUp: [.095, .095, .200], ambDown: [.058, .048, .070], ambSun: [.20, .085, .045], dir: [.34, .02, -1], stars: .35, clouds: .75, haze: .00018, mist: .55 },
+  hanabi: { hor: [.036, .050, .105], horSun: [.060, .064, .110], mid: [.012, .019, .056], midSun: [.016, .022, .060], zen: [.003, .006, .026], glow: [0, 0, 0], cloud: [.014, .018, .042], cloudSun: [.02, .024, .05], ambUp: [.030, .040, .088], ambDown: [.014, .017, .032], ambSun: [.012, .014, .02], dir: [0, .1, -1], stars: .8, clouds: .3, haze: .00010, mist: .50 },
+  mistDawn: { hor: [.62, .58, .55], horSun: [1.12, .78, .46], mid: [.38, .46, .57], midSun: [.72, .62, .52], zen: [.095, .195, .38], glow: [.62, .38, .17], cloud: [.62, .60, .62], cloudSun: [1.15, .84, .58], ambUp: [.20, .235, .32], ambDown: [.16, .155, .135], ambSun: [.28, .18, .09], dir: [.235, .165, -1], disc: [10, 7.6, 4.8], discSize: 1, clouds: .45, haze: .00045, mist: .90 },
+  equinox: { hor: [.44, .22, .24], horSun: [1.35, .40, .085], mid: [.27, .18, .33], midSun: [.84, .29, .15], zen: [.038, .055, .175], glow: [.85, .28, .06], cloud: [.26, .16, .27], cloudSun: [1.35, .42, .16], ambUp: [.13, .12, .21], ambDown: [.10, .070, .070], ambSun: [.32, .12, .045], dir: [-.40, .085, -1], disc: [13, 6.2, 2], discSize: 1.35, clouds: .80, haze: .00022, mist: .58 },
+  moonlit: { hor: [.085, .135, .235], horSun: [.16, .22, .33], mid: [.030, .060, .145], midSun: [.060, .100, .20], zen: [.006, .016, .056], glow: [.15, .19, .26], cloud: [.050, .080, .150], cloudSun: [.24, .30, .42], ambUp: [.058, .088, .170], ambDown: [.024, .034, .058], ambSun: [.05, .065, .09], dir: [.185, .335, -1], disc: [1.75, 1.62, 1.22], discSize: 2.2, stars: .5, clouds: .40, haze: .00010, mist: .60 },
+  autumn: { hor: [.62, .68, .73], horSun: [1.0, .80, .56], mid: [.21, .43, .71], midSun: [.44, .56, .70], zen: [.026, .118, .39], glow: [.42, .30, .16], cloud: [.80, .83, .90], cloudSun: [1.12, .97, .82], ambUp: [.17, .25, .40], ambDown: [.165, .150, .120], ambSun: [.22, .15, .08], dir: [-.80, .34, .36], discSize: 1, disc: [11, 9, 6.6], clouds: .60, haze: .00016, mist: .50 },
+  coldGold: { hor: [.60, .57, .55], horSun: [1.08, .74, .42], mid: [.31, .42, .58], midSun: [.64, .56, .50], zen: [.060, .150, .35], glow: [.52, .32, .14], cloud: [.56, .56, .62], cloudSun: [1.1, .78, .52], ambUp: [.165, .205, .31], ambDown: [.145, .130, .120], ambSun: [.27, .165, .08], dir: [.74, .22, -.35], discSize: 1, disc: [11, 8.6, 5.4], clouds: .55, haze: .00020, mist: .52 },
+  snowCloud: { hor: [.44, .48, .56], horSun: [.54, .54, .58], mid: [.30, .345, .43], midSun: [.36, .39, .45], zen: [.140, .180, .27], glow: [.03, .03, .03], cloud: [.40, .43, .51], cloudSun: [.52, .52, .57], ambUp: [.24, .28, .37], ambDown: [.17, .185, .22], ambSun: [.05, .045, .04], dir: [-.5, .5, -.2], clouds: .95, haze: .00055, mist: .78 },
+  blueSnow: { hor: [.165, .225, .38], horSun: [.21, .26, .40], mid: [.085, .135, .275], midSun: [.10, .15, .29], zen: [.028, .056, .150], glow: [.01, .01, .02], cloud: [.105, .150, .285], cloudSun: [.13, .17, .30], ambUp: [.110, .155, .29], ambDown: [.070, .090, .155], ambSun: [.03, .03, .04], dir: [.2, .1, -1], clouds: .9, haze: .00065, mist: .82 },
 };
+const L = (from, color, power) => ({ from, color, power });
+const G = { snow: 0x8d8372, dead: 0x7d6a48, sprout: 0x7a7c3e, fresh: 0x5f8a34, lush: 0x3f6d28, deep: 0x325a26, dry: 0x8a7a3c, tawny: 0x8f7038 };
+/** 山と木立の色 */
+const HILL = [0x5d5a52, 0x5d5a52, 0x5f5c50, 0x5f5c4e, 0x6b6a4c, 0x7a8058, 0x8a9468, 0x6f9a4c, 0x5c9440, 0x4f8638, 0x3f7030, 0x386a30, 0x34622e, 0x386a2c, 0x3e6a2c, 0x466a2e, 0x5a702e, 0x7a7232, 0x9a7030, 0xa04a22, 0x9a5a34, 0x7a6048, 0x5d5a52, 0x5d5248];
+const none = { h: 0, color: 0x6a8a3a };
+
+/*  snow 地面の雪 / fuji 冠雪の下端(大きいほど少ない)/ leaf・bloom 桜の木 / grass 下草 / reed 岸の草と穂
+    rice 水辺の稲 / wheat 手前の麦 / air 空気中の粒 / water 水の色 / floatC・floatN 水面に浮く花びらや葉 / rain / wind / lamp 家の灯り
+    shade 題字の後ろの影の濃さ / edge 波の縁の色 / route カメラの道 */
+export const TERMS = [
+  { id: 'shokan', name: '小寒', yomi: 'しょうかん', date: '一月五日', sky: SKY.crisp, light: L([-.80, .34, .42], 0xffd3a0, 4.4), snow: .86, fuji: .45, ice: 1,
+    grass: { h: .1, color: 0xa08a5c }, reed: { h: 1, color: 0xb88f54, plume: 1, pc: 0xdcc6a2 }, air: { kind: 'glint', n: .06 }, edge: [.55, .85, 1.25], route: 'low' },
+  { id: 'daikan', shade: 0.24, name: '大寒', yomi: 'だいかん', date: '一月二十日', sky: SKY.pinkDawn, light: L([.42, .20, -1], 0xffa878, 4.6), snow: 1, fuji: .36, ice: 1,
+    leaf: { n: 1, c1: [.80, .87, .98], c2: [.92, .95, 1.0], size: .55 }, grass: { h: .08, color: 0xb0a284 }, reed: { h: .9, color: 0xc4a87c, plume: .8, pc: 0xf0e6da }, air: { kind: 'glint', n: .55 }, edge: [1.0, .72, .85], route: 'crack' },
+  { id: 'risshun', shade: 0.16, name: '立春', yomi: 'りっしゅん', date: '二月四日', sky: SKY.soft, light: L([-.78, .40, .34], 0xffdcb4, 4.2), snow: .60, fuji: .40, ice: .42,
+    grass: { h: .10, color: 0x9a8a50 }, reed: { h: .75, color: 0xb89a62, plume: .5, pc: 0xdcc6a2 }, air: { kind: 'dust', n: .08 }, edge: [1.15, .55, .75], route: 'left' },
+  { id: 'usui', shade: 0.1, name: '雨水', yomi: 'うすい', date: '二月十九日', sky: SKY.overcast, light: L([-.3, .9, .3], 0xd8e2ee, .9), snow: .34, fuji: .43, rain: .8, lamp: .7,
+    grass: { h: .13, color: 0x7e8444 }, reed: { h: .55, color: 0x9a8a58, plume: .25, pc: 0xb8a888 }, air: { kind: 'rain', n: .55 }, water: [.020, .046, .058], edge: [.45, .75, .95], route: 'house' },
+  { id: 'keichitsu', name: '啓蟄', yomi: 'けいちつ', date: '三月六日', sky: SKY.spring, light: L([-.72, .55, .36], 0xfff0d8, 4.3), snow: .06, fuji: .46,
+    bloom: { n: .05, color: 0xe2708e }, grass: { h: .20, color: G.sprout }, reed: { h: .35, color: 0x8a9a4a, plume: 0 }, air: { kind: 'dust', n: .10 }, water: [.012, .070, .095], edge: [1.1, 1.0, .35], route: 'sky' },
+  { id: 'shunbun', shade: 0.16, name: '春分', yomi: 'しゅんぶん', date: '三月二十一日', sky: SKY.soft, light: L([-.78, .42, .34], 0xffe2c0, 4.2), snow: 0, fuji: .50,
+    bloom: { n: .42, color: 0xf4a6bd }, grass: { h: .24, color: 0x749044 }, reed: { h: .42, color: 0x7f9a48, plume: 0 }, air: { kind: 'petal', n: .05, color: 0xf9d3de }, water: [.014, .068, .092], edge: [1.25, .62, .82], route: 'left' },
+  { id: 'seimei', shade: 0.14, name: '清明', yomi: 'せいめい', date: '四月五日', sky: SKY.spring, light: L([-.72, .52, .40], 0xfff0de, 4.5), snow: 0, fuji: .54,
+    bloom: { n: 1, color: 0xf6aec4 }, grass: { h: .28, color: 0x6c9640 }, reed: { h: .50, color: 0x74a045, plume: 0 }, air: { kind: 'petal', n: .55, color: 0xfad6e0 }, floatC: [.90, .56, .67], floatN: .5, wind: 1.3, edge: [1.3, .70, .88], route: 'low' },
+  { id: 'kokuu', shade: 0.24, name: '穀雨', yomi: 'こくう', date: '四月二十日', sky: SKY.sunshower, light: L([-.55, .8, -.1], 0xfff2d0, 2.0), snow: 0, fuji: .60, rain: .45,
+    bloom: { n: .07, color: 0xf6c3d2 }, leaf: { n: .60, c1: [.30, .46, .09], c2: [.44, .34, .12], size: .8 }, grass: { h: .32, color: G.fresh }, reed: { h: .62, color: 0x6aa03e, plume: 0 }, air: { kind: 'rain', n: .30 }, water: [.018, .070, .065], floatC: [.92, .66, .74], floatN: .75, edge: [.70, 1.05, .55], route: 'house' },
+  { id: 'rikka', shade: 0.1, name: '立夏', yomi: 'りっか', date: '五月六日', sky: SKY.may, light: L([-.60, .80, .42], 0xfff6e4, 4.8), snow: 0, fuji: .70,
+    leaf: { n: .92, c1: [.17, .33, .05], c2: [.27, .40, .075], size: 1 }, grass: { h: .32, color: 0x5a8834 }, reed: { h: .72, color: 0x5c9a38, plume: 0 }, wheat: { h: .42, color: 0x6fa044, ear: .3, ec: 0x8ab050 }, air: { kind: 'dust', n: .06 }, water: [.010, .075, .110], wind: 1.6, edge: [.60, 1.15, .75], route: 'sky' },
+  { id: 'shoman', shade: 0.22, name: '小満', yomi: 'しょうまん', date: '五月二十一日', sky: SKY.golden, light: L([-.62, .22, -.8], 0xffb466, 5.0), snow: 0, fuji: .82,
+    leaf: { n: 1, c1: [.17, .37, .06], c2: [.26, .45, .09], size: 1 }, grass: { h: .28, color: 0x769040 }, reed: { h: .80, color: 0x5a9236, plume: 0 }, wheat: { h: .72, color: 0xd6a544, ear: 1, ec: 0xf0bc52 }, air: { kind: 'dust', n: .30 }, water: [.030, .055, .060], wind: 1.4, edge: [1.35, .85, .25], route: 'left' },
+  { id: 'boshu', name: '芒種', yomi: 'ぼうしゅ', date: '六月六日', sky: SKY.firefly, light: L([.4, .8, .5], 0x9fc4d8, .55), snow: 0, fuji: .98, lamp: 1,
+    leaf: { n: 1, c1: [.12, .29, .05], c2: [.18, .36, .07], size: 1 }, grass: { h: .36, color: G.lush }, reed: { h: .92, color: 0x4a7f34, plume: 0 }, rice: { h: .26, color: 0x86b84a }, air: { kind: 'firefly', n: .30 }, water: [.006, .026, .034], edge: [.70, 1.05, .25], route: 'low' },
+  { id: 'geshi', name: '夏至', yomi: 'げし', date: '六月二十一日', sky: SKY.twilight, light: L([-.5, .30, -.7], 0xff9a80, 2.4), snow: 0, fuji: 1.12, rain: .35, lamp: .7,
+    leaf: { n: 1, c1: [.10, .27, .05], c2: [.16, .34, .07], size: 1 }, grass: { h: .42, color: G.lush }, reed: { h: 1, color: 0x477a32, plume: 0 }, rice: { h: .40, color: 0x74a83f }, air: { kind: 'rain', n: .22 }, water: [.016, .032, .055], edge: [.75, .62, 1.25], route: 'house' },
+  { id: 'shosho', name: '小暑', yomi: 'しょうしょ', date: '七月七日', sky: SKY.milky, light: L([.45, .8, .45], 0x9db8ff, .80), snow: 0, fuji: 2, lamp: .8,
+    leaf: { n: 1, c1: [.09, .25, .05], c2: [.14, .31, .06], size: 1 }, grass: { h: .44, color: G.deep }, reed: { h: 1.05, color: 0x437730, plume: 0 }, rice: { h: .54, color: 0x64983a }, air: { kind: 'firefly', n: .05 }, water: [.004, .014, .034], edge: [.75, .85, 1.35], route: 'sky' },
+  { id: 'taisho', shade: 0.34, name: '大暑', yomi: 'たいしょ', date: '七月二十三日', sky: SKY.midsummer, light: L([-.52, 1.0, .46], 0xfff6e8, 4.5), snow: 0, fuji: 2,
+    leaf: { n: 1, c1: [.07, .19, .03], c2: [.12, .25, .045], size: 1 }, grass: { h: .46, color: 0x3f6a28 }, reed: { h: 1.08, color: 0x467c30, plume: 0 }, rice: { h: .66, color: 0x5c9636 }, air: { kind: 'dust', n: .04 }, water: [.008, .070, .100], edge: [.55, 1.05, 1.25], route: 'left' },
+  { id: 'risshu', name: '立秋', yomi: 'りっしゅう', date: '八月八日', sky: SKY.afterglow, light: L([.45, .16, -.9], 0xff8a50, 2.8), snow: 0, fuji: 2, lamp: 1,
+    leaf: { n: 1, c1: [.10, .25, .04], c2: [.17, .31, .06], size: 1 }, grass: { h: .45, color: 0x4a7230 }, reed: { h: 1.08, color: 0x587c34, plume: .15, pc: 0xb09070 }, rice: { h: .74, color: 0x6c9638 }, air: { kind: 'dust', n: .05 }, water: [.018, .024, .044], wind: 1.2, edge: [1.30, .62, .30], route: 'low' },
+  { id: 'shosho-aki', name: '処暑', yomi: 'しょしょ', date: '八月二十三日', sky: SKY.hanabi, light: L([.45, .8, .5], 0x90a8f0, .65), snow: 0, fuji: 2, lamp: 1,
+    leaf: { n: 1, c1: [.11, .24, .04], c2: [.18, .29, .06], size: 1 }, grass: { h: .43, color: 0x55702e }, reed: { h: 1.08, color: 0x6a8038, plume: .4, pc: 0xc0a07c }, rice: { h: .80, color: 0x8a9a3a, ear: .7, ec: 0xb8a040 }, water: [.004, .010, .024], edge: [1.3, .75, .40], route: 'sky' },
+  { id: 'hakuro', shade: 0.34, name: '白露', yomi: 'はくろ', date: '九月八日', sky: SKY.mistDawn, light: L([.55, .26, -.9], 0xffcf94, 4.2), snow: 0, fuji: 2,
+    leaf: { n: 1, c1: [.13, .24, .04], c2: [.24, .27, .06], size: 1 }, grass: { h: .42, color: 0x6c7c36 }, reed: { h: 1.10, color: 0x8a8c44, plume: .9, pc: 0xf0dcc0 }, rice: { h: .82, color: 0xb09a3c, ear: 1, ec: 0xd8ac40 }, air: { kind: 'dust', n: .14 }, water: [.030, .050, .060], edge: [1.0, .95, .80], route: 'left' },
+  { id: 'shubun', shade: 0.14, name: '秋分', yomi: 'しゅうぶん', date: '九月二十三日', sky: SKY.equinox, light: L([-.50, .15, -.85], 0xff7a34, 4.6), snow: 0, fuji: 2, lamp: .6,
+    leaf: { n: .96, c1: [.20, .25, .04], c2: [.36, .27, .05], size: 1 }, grass: { h: .38, color: 0x7e8038 }, reed: { h: 1.12, color: 0xa08a44, plume: 1, pc: 0xf2d4ac }, rice: { h: .80, color: 0xc89a38, ear: 1, ec: 0xe8b040 }, air: { kind: 'dust', n: .10 }, water: [.030, .024, .040], edge: [1.45, .34, .20], route: 'low' },
+  { id: 'kanro', name: '寒露', yomi: 'かんろ', date: '十月八日', sky: SKY.moonlit, light: L([.40, .66, -.55], 0xb8ccff, 1.7), snow: 0, fuji: 1.10, lamp: 1,
+    leaf: { n: .88, c1: [.46, .28, .04], c2: [.50, .17, .03], size: 1 }, grass: { h: .32, color: 0x7c7636 }, reed: { h: 1.12, color: 0xa88c4e, plume: 1, pc: 0xf4e4cc }, water: [.005, .014, .032], edge: [.72, .85, 1.25], route: 'sky' },
+  { id: 'soko', shade: 0.1, name: '霜降', yomi: 'そうこう', date: '十月二十四日', sky: SKY.autumn, light: L([-.80, .42, .40], 0xffdcae, 4.6), snow: .10, fuji: .94,
+    leaf: { n: .85, c1: [.50, .035, .018], c2: [.62, .13, .022], size: 1.05 }, grass: { h: .26, color: G.tawny }, reed: { h: 1.08, color: 0xb0904e, plume: .9, pc: 0xeeddc2 }, air: { kind: 'leaf', n: .22, color: 0xd0461c }, water: [.012, .058, .080], floatC: [.70, .16, .04], floatN: .45, edge: [1.4, .46, .18], route: 'house' },
+  { id: 'ritto', shade: 0.32, name: '立冬', yomi: 'りっとう', date: '十一月八日', sky: SKY.coldGold, light: L([.80, .30, -.30], 0xffc888, 4.4), snow: .16, fuji: .82,
+    leaf: { n: .34, c1: [.50, .10, .03], c2: [.48, .22, .05], size: 1 }, grass: { h: .20, color: 0x94743c }, reed: { h: 1.04, color: 0xb48e50, plume: .85, pc: 0xe6d2b4 }, air: { kind: 'leaf', n: .30, color: 0xb04a20 }, water: [.014, .046, .066], floatC: [.52, .15, .05], floatN: .30, wind: 1.9, edge: [1.0, .80, .60], route: 'left' },
+  { id: 'shosetsu', shade: 0.24, name: '小雪', yomi: 'しょうせつ', date: '十一月二十二日', sky: SKY.snowCloud, light: L([-.4, .9, .3], 0xdfe8f6, 1.0), snow: .36, fuji: .68, lamp: .7,
+    leaf: { n: .06, c1: [.40, .12, .05], c2: [.36, .18, .06], size: 1 }, grass: { h: .15, color: 0x8c7446 }, reed: { h: 1.02, color: 0xae8c56, plume: .9, pc: 0xdcc8ac }, air: { kind: 'snow', n: .28 }, water: [.014, .034, .052], edge: [.75, .88, 1.10], route: 'house' },
+  { id: 'taisetsu', name: '大雪', yomi: 'たいせつ', date: '十二月七日', sky: SKY.blueSnow, light: L([-.3, .9, .4], 0xa8c0f4, .9), snow: 1.0, fuji: .57, lamp: 1,
+    grass: { h: .08, color: 0xa08a5c }, reed: { h: .95, color: 0xb0905c, plume: .8, pc: 0xe4d6c0 }, air: { kind: 'snow', n: 1 }, water: [.006, .018, .038], edge: [.70, .90, 1.25], route: 'sky' },
+  { id: 'toji', name: '冬至', yomi: 'とうじ', date: '十二月二十二日', sky: SKY.dusk, light: L([.55, .62, .45], 0x86a6ff, .85), snow: .46, fuji: .56, lamp: 1,
+    grass: { h: .10, color: 0x9a7e50 }, reed: { h: 1, color: 0x9a7a48, plume: 1, pc: 0xb09a78 }, air: { kind: 'snow', n: .08 }, water: [.006, .016, .040], edge: [1.2, .62, .22], route: 'low' },
+].map((t, i) => ({ ...t, i, hill: HILL[i], grass: t.grass ?? none, rice: t.rice ?? none, wheat: t.wheat ?? none, leaf: t.leaf ?? { n: 0, c1: [.1, .2, .05], c2: [.1, .2, .05], size: 1 }, bloom: t.bloom ?? { n: 0, color: 0xf6c3d2 } }));
+
+export const termIndex = (id) => { const i = TERMS.findIndex((t) => t.id === id); if (i < 0) throw new Error('節気が見つかりません: ' + id); return i; };
+export const pair = (i) => [TERMS[(i + 23) % 24], TERMS[i]];
